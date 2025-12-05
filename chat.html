@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Two-User Message Share</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f2f2f2;
+        margin: 0; padding: 0;
+        display: flex; justify-content: center;
+        align-items: center; height: 100vh;
+    }
+    #container {
+        width: 400px;
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px rgba(0,0,0,.2);
+    }
+    #messages {
+        height: 200px;
+        overflow-y: scroll;
+        border: 1px solid #ccc;
+        padding: 10px;
+        margin-bottom: 15px;
+    }
+    input, button {
+        width: 100%;
+        padding: 10px;
+        margin: 5px 0;
+    }
+</style>
+</head>
+<body>
+
+<div id="container">
+    <h2>Shared Message Board</h2>
+
+    <div id="messages"></div>
+
+    <input id="messageInput" type="text" placeholder="Type a message...">
+    <button onclick="sendMessage()">Send</button>
+</div>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+<script>
+    // 1. Paste your Firebase config here
+    var firebaseConfig = {
+        apiKey: "YOUR_API_KEY",
+        authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+        databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
+        projectId: "YOUR_PROJECT_ID",
+        storageBucket: "YOUR_PROJECT_ID.appspot.com",
+        messagingSenderId: "YOUR_SENDER_ID",
+        appId: "YOUR_APP_ID"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    var db = firebase.database().ref("messages");
+
+    // 2. Send message
+    function sendMessage() {
+        var msg = document.getElementById("messageInput").value;
+        if (msg.trim() === "") return;
+        
+        db.push({ text: msg });
+        document.getElementById("messageInput").value = "";
+    }
+
+    // 3. Receive messages in realtime
+    db.on("child_added", function(snapshot) {
+        var data = snapshot.val();
+
+        var msgDiv = document.getElementById("messages");
+        msgDiv.innerHTML += "<p>👤 " + data.text + "</p>";
+        msgDiv.scrollTop = msgDiv.scrollHeight;
+    });
+</script>
+
+</body>
+</html>
